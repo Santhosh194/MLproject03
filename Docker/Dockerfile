@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install production Python dependencies first for better Docker layer caching
-COPY requirement_prod.txt .
+COPY Docker/requirement_prod.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirement_prod.txt
 
