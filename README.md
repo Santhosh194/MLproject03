@@ -2,7 +2,7 @@
 
 An end-to-end machine learning web application that predicts annual medical insurance charges from patient demographics and lifestyle attributes. Built with a modular scikit-learn training pipeline, custom feature engineering, a Flask web app with an interactive UI, Docker containerization, and Render deployment configuration.
 
-> **Live Demo:** _Add your Render URL here after deployment (e.g. `https://medpredict-ai.onrender.com`)_  
+> **Live Demo:** [mlproject03.onrender.com](https://mlproject03.onrender.com)  
 > **Repository:** [github.com/Santhosh194/MLproject03](https://github.com/Santhosh194/MLproject03)
 
 ---
