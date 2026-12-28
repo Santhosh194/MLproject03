@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictor Studio — MedPredict AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </span>
+        <span>Med<span class="brand-accent">Predict</span></span>
+      </a>
+
+      <nav class="nav-actions">
+        <a href="{{ url_for('index') }}" class="nav-link hide-sm">Overview</a>
+        <a href="{{ url_for('predict_datapoint') }}" class="nav-link active">Predictor</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle Dark / Light theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="studio-header fade-up">
+      <div>
+        <h1 class="studio-title">Insurance Cost <span class="gradient-text">Studio</span></h1>
+        <p class="studio-subtitle">Adjust your profile below to get an instant ML-predicted annual medical charge.</p>
+      </div>
+
+      <div class="presets-bar" aria-label="Quick fill sample profiles">
+        <span class="presets-label">Quick fill:</span>
+        <button class="preset-btn" type="button" data-preset="healthy">Healthy Young</button>
+        <button class="preset-btn" type="button" data-preset="family">Family Plan</button>
+        <button class="preset-btn" type="button" data-preset="smoker">High-Risk Smoker</button>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <!-- Left: Interactive Form -->
+      <form
+        id="predictForm"
+        class="glass-card spotlight form-card fade-up delay-1"
+        action="{{ url_for('predict_datapoint') }}"
+        method="post"
+      >
+        <div class="form-section-title">
+          <span>Your Health Profile</span>
+          <span class="chip chip-cyan">6 Model Inputs</span>
+        </div>
+
+        <!-- Age -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="ageInput">Age (years)</label>
+            <div class="field-value-group">
+              <span class="chip chip-cyan" id="ageBadge">young</span>
+              <input
+                class="num-input"
+                id="ageInput"
+                name="age"
+                type="number"
+                min="18"
+                max="100"
+                step="1"
+                value="29"
+                required
+              />
+            </div>
+          </div>
+          <input class="range-slider" id="ageSlider" type="range" min="18" max="100" step="1" value="29" aria-label="Age slider" />
+          <div class="range-ticks">
+            <span>18</span>
+            <span>30 (young)</span>
+            <span>60 (middle-aged)</span>
+            <span>100</span>
+          </div>
+        </div>
+
+        <!-- BMI -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="bmiInput">Body Mass Index (BMI)</label>
+            <div class="field-value-group">
+              <span class="chip chip-amber" id="bmiBadge">overweight</span>
+              <input
+                class="num-input"
+                id="bmiInput"
+                name="bmi"
+                type="number"
+                min="12"
+                max="60"
+                step="0.1"
+                value="27.9"
+                required
+              />
+            </div>
+          </div>
+          <input class="range-slider" id="bmiSlider" type="range" min="12" max="55" step="0.1" value="27.9" aria-label="BMI slider" />
+          <div class="bmi-spectrum" aria-hidden="true">
+            <div class="bmi-marker" id="bmiMarker" style="left: 37%"></div>
+          </div>
+          <div class="range-ticks">
+            <span>12</span>
+            <span>18.5</span>
+            <span>25</span>
+            <span>30</span>
+            <span>55</span>
+          </div>
+
+          <button class="bmi-calc-toggle" id="bmiCalcToggle" type="button">
+            <span>+ Don't know your BMI? Calculate it</span>
+          </button>
+          <div class="bmi-drawer" id="bmiDrawer">
+            <div class="bmi-drawer-inner">
+              <div>
+                <label class="drawer-label" for="heightCm">Height (cm)</label>
+                <input class="drawer-input" id="heightCm" type="number" min="100" max="240" placeholder="172" />
+              </div>
+              <div>
+                <label class="drawer-label" for="weightKg">Weight (kg)</label>
+                <input class="drawer-input" id="weightKg" type="number" min="25" max="250" placeholder="74" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="applyBmiBtn" type="button">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sex + Smoker -->
+        <div class="field-row-two">
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">Sex</span>
+            </div>
+            <div class="option-grid cols-2">
+              <label class="option-card">
+                <input type="radio" name="sex" value="female" checked required />
+                <span>Female</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="sex" value="male" />
+                <span>Male</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">Smoker Status</span>
+            </div>
+            <div class="option-grid cols-2">
+              <label class="option-card safe">
+                <input type="radio" name="smoker" value="no" checked required />
+                <span>Non-Smoker</span>
+              </label>
+              <label class="option-card danger">
+                <input type="radio" name="smoker" value="yes" />
+                <span>Smoker</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Children -->
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" for="childrenInput">Number of Children / Dependents</label>
+          </div>
+          <div class="stepper">
+            <button class="stepper-btn" id="childMinus" type="button" aria-label="Decrease children">&minus;</button>
+            <input
+              class="stepper-input"
+              id="childrenInput"
+              name="children"
+              type="number"
+              min="0"
+              max="10"
+              step="1"
+              value="0"
+              required
+            />
+            <button class="stepper-btn" id="childPlus" type="button" aria-label="Increase children">+</button>
+          </div>
+        </div>
+
+        <!-- Region -->
+        <div class="field">
+          <div class="field-header">
+            <span class="field-label">Residential Region</span>
+          </div>
+          <div class="option-grid cols-2">
+            <label class="option-card">
+              <input type="radio" name="region" value="northeast" required />
+              <span>Northeast</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="region" value="northwest" />
+              <span>Northwest</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="region" value="southeast" />
+              <span>Southeast</span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="region" value="southwest" checked />
+              <span>Southwest</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="submitBtn" type="submit">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">Predict Insurance Charges</span>
+        </button>
+      </form>
+
+      <!-- Right: Result & Live Risk Insights -->
+      <aside class="insights-stack fade-up delay-2">
+        {% set has_result = (results is defined and results is not none and results != '') %}
+        <section class="glass-card spotlight result-card {% if has_result %}has-result{% endif %}">
+          {% if has_result %}
+            <div class="result-eyebrow">Estimated Annual Charge</div>
+            <div class="result-amount" id="resultAmount" data-value="{{ results }}">${{ "{:,.2f}".format(results|float) }}</div>
+            <div class="result-sub" id="monthlyAmount">Approx. ${{ "{:,.2f}".format((results|float) / 12) }} / month</div>
+
+            <div class="tier-track">
+              <div class="tier-fill" id="tierFill"></div>
+            </div>
+            <div class="tier-labels">
+              <span>Low (&lt;$8k)</span>
+              <span>Moderate</span>
+              <span>High</span>
+              <span>Very High ($35k+)</span>
+            </div>
+
+            <div style="margin-top: 1rem;">
+              <span class="chip chip-emerald" id="tierBadge">Calculated</span>
+            </div>
+
+            <div class="summary-chips" id="submittedSummary"></div>
+          {% else %}
+            <div class="result-placeholder">
+              <div class="result-placeholder-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </div>
+              <div class="result-eyebrow">Ready to Predict</div>
+              <p class="result-sub" style="margin-top: 0.45rem; margin-bottom: 0;">
+                Configure your health profile on the left and click
+                <strong>Predict Insurance Charges</strong> to see your estimated annual and monthly cost.
+              </p>
+            </div>
+          {% endif %}
+        </section>
+
+        <section class="glass-card spotlight risk-card">
+          <h3>
+            <span>Live Risk Breakdown</span>
+            <span class="chip chip-emerald" id="riskBadge">Low</span>
+          </h3>
+          <div class="risk-meter">
+            <div class="risk-meter-fill" id="riskMeterFill"></div>
+          </div>
+
+          <ul class="risk-list" id="riskList"></ul>
+
+          <div class="risk-alert" id="riskAlert">
+            High-cost driver detected: Smoking combined with BMI &gt; 30 strongly increases expected medical charges.
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      MedPredict AI &middot; Powered by scikit-learn &amp; your trained regression model
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Theme Persistence ----------
+    const root = document.documentElement;
+    if (localStorage.getItem("medpredict-theme") === "light") {
+      root.setAttribute("data-theme", "light");
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      if (next === "light") root.setAttribute("data-theme", "light");
+      else root.removeAttribute("data-theme");
+      localStorage.setItem("medpredict-theme", next);
+    });
+
+    // ---------- Spotlight Hover ----------
+    document.querySelectorAll(".spotlight").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // ---------- Form Elements ----------
+    const form = document.getElementById("predictForm");
+    const ageInput = document.getElementById("ageInput");
+    const ageSlider = document.getElementById("ageSlider");
+    const ageBadge = document.getElementById("ageBadge");
+
+    const bmiInput = document.getElementById("bmiInput");
+    const bmiSlider = document.getElementById("bmiSlider");
+    const bmiBadge = document.getElementById("bmiBadge");
+    const bmiMarker = document.getElementById("bmiMarker");
+
+    const childrenInput = document.getElementById("childrenInput");
+
+    const STORAGE_KEY = "medpredict-last-form";
+
+    function getChecked(name) {
+      const el = form.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : "";
+    }
+
+    function setChecked(name, value) {
+      const el = form.querySelector(`input[name="${name}"][value="${value}"]`);
+      if (el) el.checked = true;
+    }
+
+    function setSliderPct(slider) {
+      const min = parseFloat(slider.min);
+      const max = parseFloat(slider.max);
+      const val = Math.min(max, Math.max(min, parseFloat(slider.value)));
+      slider.style.setProperty("--pct", `${((val - min) / (max - min)) * 100}%`);
+    }
+
+    function getAgeRange(age) {
+      if (age <= 30) return { label: "young", cls: "chip chip-cyan" };
+      if (age <= 60) return { label: "middle-aged", cls: "chip chip-violet" };
+      return { label: "old", cls: "chip chip-amber" };
+    }
+
+    function getBmiRange(bmi) {
+      if (bmi < 18.5) return { label: "underweight", cls: "chip chip-cyan" };
+      if (bmi < 25.0) return { label: "normal", cls: "chip chip-emerald" };
+      if (bmi < 30.0) return { label: "overweight", cls: "chip chip-amber" };
+      return { label: "obese", cls: "chip chip-coral" };
+    }
+
+    function updateInsights() {
+      const age = parseFloat(ageInput.value) || 18;
+      const bmi = parseFloat(bmiInput.value) || 12;
+      const smoker = getChecked("smoker");
+      const children = parseInt(childrenInput.value, 10) || 0;
+
+      // Update range badges matching FeatureEngineer in data_transformation.py
+      const ageBucket = getAgeRange(age);
+      ageBadge.textContent = ageBucket.label;
+      ageBadge.className = ageBucket.cls;
+
+      const bmiBucket = getBmiRange(bmi);
+      bmiBadge.textContent = bmiBucket.label;
+      bmiBadge.className = bmiBucket.cls;
+
+      const bmiPct = ((Math.min(55, Math.max(12, bmi)) - 12) / (55 - 12)) * 100;
+      bmiMarker.style.left = `${bmiPct}%`;
+
+      setSliderPct(ageSlider);
+      setSliderPct(bmiSlider);
+
+      // Compute illustrative live risk indicator
+      let riskScore = 15;
+      const factors = [];
+
+      if (smoker === "yes") {
+        riskScore += 45;
+        factors.push({ level: "high", text: "Smoker status is the strongest driver of higher premiums." });
+      } else {
+        factors.push({ level: "ok", text: "Non-smoker profile keeps baseline risk low." });
+      }
+
+      if (bmi >= 30) {
+        riskScore += 25;
+        factors.push({ level: "high", text: `BMI ${bmi.toFixed(1)} falls in the obese range (≥ 30).` });
+      } else if (bmi >= 25) {
+        riskScore += 12;
+        factors.push({ level: "warn", text: `BMI ${bmi.toFixed(1)} falls in the overweight range (25–29.9).` });
+      } else if (bmi < 18.5) {
+        riskScore += 6;
+        factors.push({ level: "warn", text: `BMI ${bmi.toFixed(1)} falls in the underweight range (< 18.5).` });
+      } else {
+        factors.push({ level: "ok", text: `BMI ${bmi.toFixed(1)} is within the healthy normal range.` });
+      }
+
+      if (age > 60) {
+        riskScore += 15;
+        factors.push({ level: "warn", text: `Age ${age} places this profile in the 'old' bucket.` });
+      } else if (age > 30) {
+        riskScore += 8;
+        factors.push({ level: "ok", text: `Age ${age} is in the 'middle-aged' bucket (31–60).` });
+      } else {
+        factors.push({ level: "ok", text: `Age ${age} is in the 'young' bucket (18–30).` });
+      }
+
+      if (children > 0) {
+        riskScore += Math.min(8, children * 2);
+        factors.push({ level: "ok", text: `${children} dependent${children > 1 ? "s" : ""} included on the profile.` });
+      }
+
+      riskScore = Math.min(100, riskScore);
+      const fill = document.getElementById("riskMeterFill");
+      const badge = document.getElementById("riskBadge");
+      fill.style.width = `${riskScore}%`;
+
+      if (riskScore >= 65) {
+        fill.style.background = "linear-gradient(135deg, #fb7185 0%, #f97316 100%)";
+        badge.textContent = "High";
+        badge.className = "chip chip-coral";
+      } else if (riskScore >= 38) {
+        fill.style.background = "linear-gradient(135deg, #fbbf24 0%, #f97316 100%)";
+        badge.textContent = "Moderate";
+        badge.className = "chip chip-amber";
+      } else {
+        fill.style.background = "linear-gradient(135deg, #06b6d4 0%, #10b981 100%)";
+        badge.textContent = "Low";
+        badge.className = "chip chip-emerald";
+      }
+
+      const list = document.getElementById("riskList");
+      list.innerHTML = factors
+        .map(
+          (f) => `
+          <li class="risk-item">
+            <span class="risk-dot ${f.level === "high" ? "high" : f.level === "warn" ? "warn" : ""}"></span>
+            <span>${f.text}</span>
+          </li>`
+        )
+        .join("");
+
+      const alertBox = document.getElementById("riskAlert");
+      alertBox.classList.toggle("show", smoker === "yes" && bmi > 30);
+    }
+
+    // ---------- Restore Last Submitted Values ----------
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const d = JSON.parse(saved);
+        if (d.age != null) { ageInput.value = d.age; ageSlider.value = d.age; }
+        if (d.bmi != null) { bmiInput.value = d.bmi; bmiSlider.value = d.bmi; }
+        if (d.children != null) childrenInput.value = d.children;
+        if (d.sex) setChecked("sex", d.sex);
+        if (d.smoker) setChecked("smoker", d.smoker);
+        if (d.region) setChecked("region", d.region);
+      } catch (_) {}
+    }
+
+    // ---------- Sync Sliders & Numeric Inputs ----------
+    ageSlider.addEventListener("input", () => { ageInput.value = ageSlider.value; updateInsights(); });
+    ageInput.addEventListener("input", () => {
+      const v = Math.min(100, Math.max(18, parseFloat(ageInput.value) || 18));
+      ageSlider.value = v;
+      updateInsights();
+    });
+
+    bmiSlider.addEventListener("input", () => { bmiInput.value = bmiSlider.value; updateInsights(); });
+    bmiInput.addEventListener("input", () => {
+      const v = Math.min(55, Math.max(12, parseFloat(bmiInput.value) || 12));
+      bmiSlider.value = v;
+      updateInsights();
+    });
+
+    // Stepper
+    document.getElementById("childMinus").addEventListener("click", () => {
+      childrenInput.value = Math.max(0, (parseInt(childrenInput.value, 10) || 0) - 1);
+      updateInsights();
+    });
+    document.getElementById("childPlus").addEventListener("click", () => {
+      childrenInput.value = Math.min(10, (parseInt(childrenInput.value, 10) || 0) + 1);
+      updateInsights();
+    });
+    childrenInput.addEventListener("input", updateInsights);
+
+    form.querySelectorAll('input[type="radio"]').forEach((r) =>
+      r.addEventListener("change", updateInsights)
+    );
+
+    // Inline BMI Calculator Drawer
+    const bmiDrawer = document.getElementById("bmiDrawer");
+    document.getElementById("bmiCalcToggle").addEventListener("click", () => {
+      bmiDrawer.classList.toggle("open");
+    });
+
+    document.getElementById("applyBmiBtn").addEventListener("click", () => {
+      const h = parseFloat(document.getElementById("heightCm").value);
+      const w = parseFloat(document.getElementById("weightKg").value);
+      if (h > 0 && w > 0) {
+        const bmi = Math.min(60, Math.max(12, w / ((h / 100) * (h / 100))));
+        const rounded = Math.round(bmi * 10) / 10;
+        bmiInput.value = rounded;
+        bmiSlider.value = Math.min(55, rounded);
+        bmiDrawer.classList.remove("open");
+        updateInsights();
+      }
+    });
+
+    // Quick-fill presets
+    const presets = {
+      healthy: { age: 24, bmi: 22.4, sex: "female", smoker: "no", children: 0, region: "northwest" },
+      family: { age: 44, bmi: 27.6, sex: "male", smoker: "no", children: 2, region: "northeast" },
+      smoker: { age: 51, bmi: 33.8, sex: "male", smoker: "yes", children: 1, region: "southeast" },
+    };
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.dataset.preset];
+        ageInput.value = p.age;
+        ageSlider.value = p.age;
+        bmiInput.value = p.bmi;
+        bmiSlider.value = p.bmi;
+        childrenInput.value = p.children;
+        setChecked("sex", p.sex);
+        setChecked("smoker", p.smoker);
+        setChecked("region", p.region);
+        updateInsights();
+      });
+    });
+
+    // Save inputs & show loading spinner on submit
+    form.addEventListener("submit", () => {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          age: ageInput.value,
+          bmi: bmiInput.value,
+          children: childrenInput.value,
+          sex: getChecked("sex"),
+          smoker: getChecked("smoker"),
+          region: getChecked("region"),
+        })
+      );
+      const btn = document.getElementById("submitBtn");
+      btn.classList.add("is-loading");
+    });
+
+    // ---------- Animate Result Count-Up & Cost Tier ----------
+    const resultEl = document.getElementById("resultAmount");
+    if (resultEl) {
+      const target = parseFloat(resultEl.dataset.value);
+      if (!Number.isNaN(target)) {
+        const fmt = (n) =>
+          "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const duration = 850;
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          resultEl.textContent = fmt(target * eased);
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        const tierFill = document.getElementById("tierFill");
+        const tierBadge = document.getElementById("tierBadge");
+        const pct = Math.min(100, Math.max(6, (target / 45000) * 100));
+        requestAnimationFrame(() => { tierFill.style.width = `${pct}%`; });
+
+        if (target < 8000) {
+          tierFill.style.background = "linear-gradient(135deg, #06b6d4 0%, #10b981 100%)";
+          tierBadge.textContent = "Low Cost Tier";
+          tierBadge.className = "chip chip-emerald";
+        } else if (target < 18000) {
+          tierFill.style.background = "linear-gradient(135deg, #22d3ee 0%, #a78bfa 100%)";
+          tierBadge.textContent = "Moderate Cost Tier";
+          tierBadge.className = "chip chip-violet";
+        } else if (target < 30000) {
+          tierFill.style.background = "linear-gradient(135deg, #fbbf24 0%, #f97316 100%)";
+          tierBadge.textContent = "High Cost Tier";
+          tierBadge.className = "chip chip-amber";
+        } else {
+          tierFill.style.background = "linear-gradient(135deg, #fb7185 0%, #f97316 100%)";
+          tierBadge.textContent = "Very High Cost Tier";
+          tierBadge.className = "chip chip-coral";
+        }
+
+        const summary = document.getElementById("submittedSummary");
+        if (summary) {
+          summary.innerHTML = [
+            `Age ${ageInput.value}`,
+            `BMI ${bmiInput.value}`,
+            getChecked("sex"),
+            getChecked("smoker") === "yes" ? "smoker" : "non-smoker",
+            `${childrenInput.value} kids`,
+            getChecked("region"),
+          ]
+            .map((txt) => `<span class="chip chip-cyan">${txt}</span>`)
+            .join("");
+        }
+      }
+    }
+
+    updateInsights();
+  </script>
+</body>
+</html>
