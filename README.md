@@ -1,4 +1,9 @@
 # MedPredict AI — End-to-End Medical Insurance Charge Predictor
+![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?logo=flask&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7.2-F7931E?logo=scikitlearn&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=black)
 
 An end-to-end machine learning web application that predicts annual medical insurance charges from patient demographics and lifestyle attributes. Built with a modular scikit-learn training pipeline, custom feature engineering, a Flask web app with an interactive UI, Docker containerization, and Render deployment configuration.
 
