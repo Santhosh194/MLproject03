@@ -1,0 +1,16 @@
+.git
+.gitignore
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*$py.class
+logs
+notebook
+.ipynb_checkpoints
+.python-version
+uv.lock
+pyproject.toml
+README.md
+.env
